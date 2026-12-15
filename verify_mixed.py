@@ -306,10 +306,11 @@ def adverse():
         raise ArithmeticError('defective complex accepted')
     need(smith([{0: 4, 1: 2}, {0: 2, 1: 6}]) == [1, 1], 'Smith control I')
     need(smith([{0: 3, 1: 2}, {0: 1, 1: 6}]) == [0, 4], 'Smith control II')
-    # Removing finite top equality destroys descending induction.
+    # Without the terminal equation, the recurrence need not force v[2] = 0.
     bad_s, bad_e = [0, 0, 1, 0], [0, 0, 0, 1]
-    need(sum(bad_s[2:]) == sum(bad_e[2:]) and bad_s[2] != bad_e[2],
-         'untruncated descent control')
+    v = [s - e for s, e in zip(bad_s, bad_e)] + [0]
+    need(v[3] + v[2] == 0 and v[2] != 0, 'degree-three recurrence control')
+    need(v[4] + v[3] != 0, 'omitted degree-four terminal equation')
     # Two-torsion in degree one need not match.
     p = suspend_variable(base(1))
     ss = [squares(p, (u,), 'S')[1] for u in range(3)]
